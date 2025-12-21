@@ -5,6 +5,8 @@ pub struct TmuxState {
     pub session_name: String,
     pub windows: Vec<Window>,
     pub active_window: usize,
+    pub show_overview: bool,
+    pub overview_selection: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -63,6 +65,8 @@ impl TmuxState {
                 },
             ],
             active_window: 0,
+            show_overview: false,
+            overview_selection: 0,
         }
     }
     
@@ -96,5 +100,29 @@ impl TmuxState {
         } else {
             window.active_pane -= 1;
         }
+    }
+    
+    pub fn toggle_overview(&mut self) {
+        self.show_overview = !self.show_overview;
+        if self.show_overview {
+            self.overview_selection = self.active_window;
+        }
+    }
+    
+    pub fn overview_next(&mut self) {
+        self.overview_selection = (self.overview_selection + 1) % self.windows.len();
+    }
+    
+    pub fn overview_prev(&mut self) {
+        if self.overview_selection == 0 {
+            self.overview_selection = self.windows.len() - 1;
+        } else {
+            self.overview_selection -= 1;
+        }
+    }
+    
+    pub fn select_overview_window(&mut self) {
+        self.active_window = self.overview_selection;
+        self.show_overview = false;
     }
 }
