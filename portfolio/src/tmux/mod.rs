@@ -1,0 +1,86 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TmuxState {
+    pub session_name: String,
+    pub windows: Vec<Window>,
+    pub active_window: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Window {
+    pub id: usize,
+    pub name: String,
+    pub panes: Vec<Pane>,
+    pub active_pane: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Pane {
+    pub id: usize,
+    pub content_type: ContentType,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum ContentType {
+    About,
+    Skills,
+    Contact,
+    Projects,
+    Shell,
+}
+
+impl TmuxState {
+    pub fn new() -> Self {
+        Self {
+            session_name: "portfolio".to_string(),
+            windows: vec![
+                Window {
+                    id: 0,
+                    name: "info".to_string(),
+                    panes: vec![
+                        Pane { id: 0, content_type: ContentType::About },
+                        Pane { id: 1, content_type: ContentType::Skills },
+                        Pane { id: 2, content_type: ContentType::Contact },
+                    ],
+                    active_pane: 0,
+                },
+                Window {
+                    id: 1,
+                    name: "projects".to_string(),
+                    panes: vec![
+                        Pane { id: 0, content_type: ContentType::Projects },
+                    ],
+                    active_pane: 0,
+                },
+                Window {
+                    id: 2,
+                    name: "shell".to_string(),
+                    panes: vec![
+                        Pane { id: 0, content_type: ContentType::Shell },
+                    ],
+                    active_pane: 0,
+                },
+            ],
+            active_window: 0,
+        }
+    }
+    
+    pub fn next_window(&mut self) {
+        self.active_window = (self.active_window + 1) % self.windows.len();
+    }
+    
+    pub fn prev_window(&mut self) {
+        if self.active_window == 0 {
+            self.active_window = self.windows.len() - 1;
+        } else {
+            self.active_window -= 1;
+        }
+    }
+    
+    pub fn goto_window(&mut self, index: usize) {
+        if index < self.windows.len() {
+            self.active_window = index;
+        }
+    }
+}
