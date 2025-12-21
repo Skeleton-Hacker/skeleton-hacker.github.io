@@ -83,4 +83,18 @@ impl TmuxState {
             self.active_window = index;
         }
     }
+    
+    pub fn next_pane(&mut self) {
+        let window = &mut self.windows[self.active_window];
+        window.active_pane = (window.active_pane + 1) % window.panes.len();
+    }
+    
+    pub fn prev_pane(&mut self) {
+        let window = &mut self.windows[self.active_window];
+        if window.active_pane == 0 {
+            window.active_pane = window.panes.len() - 1;
+        } else {
+            window.active_pane -= 1;
+        }
+    }
 }

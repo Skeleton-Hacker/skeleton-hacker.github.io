@@ -87,6 +87,16 @@ fn setup_keyboard_handler(
                     let _ = renderer.render(&tmux_state.borrow());
                     event.prevent_default();
                 }
+                "j" => {
+                    tmux_state.borrow_mut().next_pane();
+                    let _ = renderer.render(&tmux_state.borrow());
+                    event.prevent_default();
+                }
+                "k" => {
+                    tmux_state.borrow_mut().prev_pane();
+                    let _ = renderer.render(&tmux_state.borrow());
+                    event.prevent_default();
+                }
                 "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" => {
                     if let Ok(index) = key.parse::<usize>() {
                         tmux_state.borrow_mut().goto_window(index);
