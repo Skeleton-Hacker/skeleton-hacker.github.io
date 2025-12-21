@@ -8,7 +8,7 @@ impl Content {
             ContentType::About => vec![
                 "# About Me".to_string(),
                 "".to_string(),
-                "Software Engineer & Developer".to_string(),
+                "Yajat Rangnekar".to_string(),
             ],
             ContentType::Skills => vec![
                 "# Skills".to_string(),
@@ -19,7 +19,7 @@ impl Content {
             ContentType::Contact => vec![
                 "# Contact".to_string(),
                 "".to_string(),
-                "Email: contact@example.com".to_string(),
+                "Email: yajat.rangnekar@research.iiit.ac.in".to_string(),
             ],
             ContentType::Projects => vec![
                 "# Projects".to_string(),
