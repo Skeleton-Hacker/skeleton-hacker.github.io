@@ -35,7 +35,7 @@ pub enum ContentType {
 impl TmuxState {
     pub fn new() -> Self {
         Self {
-            session_name: "portfolio".to_string(),
+            session_name: "yajatr's portfolio".to_string(),
             windows: vec![
                 Window {
                     id: 0,

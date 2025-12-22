@@ -13,16 +13,6 @@ pub struct Link {
 pub struct Content;
 
 impl Content {
-    pub fn get(content_type: &ContentType) -> Vec<String> {
-        let markdown = Self::load_markdown(content_type);
-        Self::parse_markdown(&markdown, 120).0
-    }
-    
-    pub fn get_with_links(content_type: &ContentType) -> (Vec<String>, Vec<Link>) {
-        let markdown = Self::load_markdown(content_type);
-        Self::parse_markdown(&markdown, 120)
-    }
-    
     pub fn get_with_links_and_width(content_type: &ContentType, max_width: usize) -> (Vec<String>, Vec<Link>) {
         let markdown = Self::load_markdown(content_type);
         Self::parse_markdown(&markdown, max_width)
@@ -31,7 +21,7 @@ impl Content {
     fn load_markdown(content_type: &ContentType) -> &'static str {
         match content_type {
             ContentType::About => include_str!("../../content/about.md"),
-            ContentType::Skills => include_str!("../../content/skills.md"),
+            ContentType::Skills => include_str!("../../content/skill_inter.md"),
             ContentType::Contact => include_str!("../../content/contact.md"),
             ContentType::Projects => include_str!("../../content/projects.md"),
             ContentType::Shell => "$ ",
@@ -74,7 +64,6 @@ impl Content {
                 Event::Start(Tag::Paragraph) => {}
                 Event::End(TagEnd::Paragraph) => {
                     if !current_line.is_empty() {
-                        // Check if current line needs wrapping
                         if current_line.len() > max_line_width {
                             let wrapped = Self::wrap_text(&current_line, max_line_width);
                             lines.extend(wrapped);
@@ -116,7 +105,6 @@ impl Content {
                     }
                 }
                 Event::SoftBreak => {
-                    // Push current line and start a new one
                     if !current_line.is_empty() {
                         if current_line.len() > max_line_width {
                             let wrapped = Self::wrap_text(&current_line, max_line_width);
@@ -132,6 +120,7 @@ impl Content {
                         lines.push(current_line.clone());
                         current_line.clear();
                     }
+                    lines.push(String::new());
                     lines.push(String::new());
                 }
                 _ => {}
@@ -151,11 +140,31 @@ impl Content {
     }
     
     fn wrap_text(text: &str, max_width: usize) -> Vec<String> {
+        if max_width == 0 {
+            return vec![text.to_string()];
+        }
+        
         let mut wrapped_lines = Vec::new();
         let mut current_line = String::new();
         
         for word in text.split_whitespace() {
-            if current_line.is_empty() {
+            // Handle very long words
+            if word.len() > max_width {
+                if !current_line.is_empty() {
+                    wrapped_lines.push(current_line.clone());
+                    current_line.clear();
+                }
+                
+                // Break long word into chunks
+                let mut remaining = word;
+                while remaining.len() > max_width {
+                    wrapped_lines.push(remaining[..max_width].to_string());
+                    remaining = &remaining[max_width..];
+                }
+                if !remaining.is_empty() {
+                    current_line = remaining.to_string();
+                }
+            } else if current_line.is_empty() {
                 current_line.push_str(word);
             } else if current_line.len() + word.len() + 1 <= max_width {
                 current_line.push(' ');
@@ -168,6 +177,10 @@ impl Content {
         
         if !current_line.is_empty() {
             wrapped_lines.push(current_line);
+        }
+        
+        if wrapped_lines.is_empty() {
+            wrapped_lines.push(String::new());
         }
         
         wrapped_lines

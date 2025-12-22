@@ -1,31 +1,52 @@
+mod keyboard;
+mod mouse;
+
+pub use keyboard::KeyboardHandler;
+pub use mouse::MouseHandler;
+
 use wasm_bindgen::prelude::*;
-use wasm_bindgen::JsCast;
-use web_sys::{window, KeyboardEvent};
+use web_sys::HtmlCanvasElement;
+use std::rc::Rc;
+use std::cell::RefCell;
+use crate::tmux::TmuxState;
+use crate::renderer::{TerminalRenderer, RenderedLink};
 
 pub struct InputHandler {
-    ctrl_pressed: bool,
-    meta_pressed: bool,
+    keyboard: KeyboardHandler,
+    mouse: MouseHandler,
 }
 
 impl InputHandler {
-    pub fn new() -> Self {
+    pub fn new(
+        tmux_state: Rc<RefCell<TmuxState>>,
+        renderer: Rc<TerminalRenderer>,
+        rendered_links: Rc<RefCell<Vec<RenderedLink>>>,
+        canvas_width: u32,
+        canvas_height: u32,
+    ) -> Self {
+        let keyboard = KeyboardHandler::new(
+            tmux_state.clone(),
+            renderer.clone(),
+            rendered_links.clone(),
+        );
+        
+        let mouse = MouseHandler::new(
+            tmux_state,
+            renderer,
+            rendered_links,
+            canvas_width,
+            canvas_height,
+        );
+        
         Self {
-            ctrl_pressed: false,
-            meta_pressed: false,
+            keyboard,
+            mouse,
         }
     }
     
-    pub fn setup_listeners(&mut self) -> Result<(), JsValue> {
-        let window = window().expect("no global window");
-        let document = window.document().expect("no document");
-        
-        let keydown_closure = Closure::wrap(Box::new(move |_event: KeyboardEvent| {
-            // TODO: Handle keyboard events
-        }) as Box<dyn FnMut(_)>);
-        
-        document.add_event_listener_with_callback("keydown", keydown_closure.as_ref().unchecked_ref())?;
-        keydown_closure.forget();
-        
+    pub fn setup_listeners(&self, canvas: &HtmlCanvasElement) -> Result<(), JsValue> {
+        self.keyboard.setup_listeners()?;
+        self.mouse.setup_listeners(canvas)?;
         Ok(())
     }
 }
