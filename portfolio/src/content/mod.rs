@@ -24,7 +24,7 @@ impl Content {
             ContentType::Skills => include_str!("../../content/skill_inter.md"),
             ContentType::Contact => include_str!("../../content/contact.md"),
             ContentType::Projects => include_str!("../../content/projects.md"),
-            ContentType::Shell => "$ ",
+            ContentType::Shell => "$ Coming soon!",
         }
     }
     
