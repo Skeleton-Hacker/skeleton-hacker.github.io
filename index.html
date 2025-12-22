@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portfolio Terminal</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+<link rel="modulepreload" href="/portfolio-67252448bb767109.js" crossorigin="anonymous" integrity="sha384-IxIrDzkkoQ09w72pCvHWDvk6QVhW0xcjzJvBAah6nWerxuwiX1EakEkUP+cyxMbz"><link rel="preload" href="/portfolio-67252448bb767109_bg.wasm" crossorigin="anonymous" integrity="sha384-rf3JLcOw164DG9tBzqdmFQfZytLkRnxyS4WjhnetJ65qjIe7g/xuV4bUgOejYHOW" as="fetch" type="application/wasm"></head>
+<body>
+
+<script type="module">
+import init, * as bindings from '/portfolio-67252448bb767109.js';
+const wasm = await init({ module_or_path: '/portfolio-67252448bb767109_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>
