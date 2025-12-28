@@ -1,7 +1,7 @@
 use wasm_bindgen::JsValue;
 use web_sys::CanvasRenderingContext2d;
-use crate::tmux::TmuxState;
-use super::components::Pane;
+use crate::tmux::{TmuxState, ContentType};
+use super::components::{Pane, ShellPane};
 use super::RenderedLink;
 
 pub struct WindowContent;
@@ -29,20 +29,41 @@ impl WindowContent {
             let y = content_y_start + (pane_idx as f64 * pane_height);
             let is_active = pane_idx == active_window.active_pane;
             
-            // Use the Pane component's draw method
-            let links = Pane::draw(
-                context,
-                pane,
-                0.0,
-                y,
-                canvas_width as f64,
-                pane_height,
-                is_active,
-                char_width,
-                char_height,
-            )?;
-            
-            all_links.extend(links);
+            // Check if this is a shell pane
+            if matches!(pane.content_type, ContentType::Shell) {
+                if let Some(shell) = &tmux_state.shell {
+                    ShellPane::draw(
+                        context,
+                        shell,
+                        0.0,
+                        y,
+                        canvas_width as f64,
+                        pane_height,
+                        char_height,
+                    )?;
+                    
+                    if is_active {
+                        context.set_stroke_style(&JsValue::from_str("#88c0d0"));
+                        context.set_line_width(2.0);
+                        context.stroke_rect(2.0, y + 2.0, canvas_width as f64 - 4.0, pane_height - 4.0);
+                    }
+                }
+            } else {
+                // Regular pane rendering
+                let links = Pane::draw(
+                    context,
+                    pane,
+                    0.0,
+                    y,
+                    canvas_width as f64,
+                    pane_height,
+                    is_active,
+                    char_width,
+                    char_height,
+                )?;
+                
+                all_links.extend(links);
+            }
             
             // Draw border between panes (except after last pane)
             if pane_idx < num_panes - 1 {

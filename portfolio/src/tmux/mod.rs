@@ -1,3 +1,4 @@
+use crate::shell::Shell;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -7,6 +8,8 @@ pub struct TmuxState {
     pub active_window: usize,
     pub show_overview: bool,
     pub overview_selection: usize,
+    #[serde(skip)]
+    pub shell: Option<Shell>,  // Skip serialization for Shell
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -67,6 +70,7 @@ impl TmuxState {
             active_window: 0,
             show_overview: false,
             overview_selection: 0,
+            shell: Some(Shell::new()),
         }
     }
     
