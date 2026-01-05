@@ -3,6 +3,7 @@ use web_sys::CanvasRenderingContext2d;
 use crate::tmux::TmuxState;
 use crate::content::{Content, Link};
 use super::RenderedLink;
+use crate::shell::Shell;
 
 pub struct StatusBar;
 
@@ -269,6 +270,59 @@ impl Pane {
         context.move_to(x, y);
         context.line_to(width, y);
         context.stroke();
+        Ok(())
+    }
+}
+
+pub struct ShellPane;
+
+impl ShellPane {
+    pub fn draw(
+        context: &CanvasRenderingContext2d,
+        shell: &Shell,
+        x: f64,
+        y: f64,
+        width: f64,
+        height: f64,
+        char_height: f64,
+    ) -> Result<(), JsValue> {
+        let padding = 15.0;
+        context.set_font("16px 'JetBrains Mono', 'Fira Code', 'Consolas', monospace");
+        
+        let history = shell.get_history();
+        let max_lines = ((height - padding * 2.0) / char_height).floor() as usize;
+        
+        // Calculate starting index to show most recent history
+        let start_idx = if history.len() > max_lines {
+            history.len() - max_lines
+        } else {
+            0
+        };
+        
+        let mut line_y = y + padding + char_height;
+        
+        // Draw history with different colors
+        for history_line in &history[start_idx..] {
+            if line_y > y + height - padding - char_height {
+                break;
+            }
+            
+            // Set color based on whether it's a command or output
+            if history_line.is_command {
+                context.set_fill_style(&JsValue::from_str("#88c0d0")); // Light blue for commands
+            } else {
+                context.set_fill_style(&JsValue::from_str("#d8dee9")); // White for output
+            }
+            
+            context.fill_text(&history_line.text, x + padding, line_y)?;
+            line_y += char_height;
+        }
+        
+        // Draw current input with cursor (green color)
+        let prompt = format!("$ {}_", shell.get_input());
+        context.set_fill_style(&JsValue::from_str("#88c0d0")); // Green for current input
+        context.fill_text(&prompt, x + padding, line_y)?;
+        
         Ok(())
     }
 }

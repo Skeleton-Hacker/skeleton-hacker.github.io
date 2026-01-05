@@ -5,6 +5,7 @@ use std::rc::Rc;
 use std::cell::RefCell;
 use crate::tmux::TmuxState;
 use crate::renderer::{TerminalRenderer, RenderedLink};
+use crate::tmux::ContentType;
 
 pub struct KeyboardHandler {
     tmux_state: Rc<RefCell<TmuxState>>,
@@ -43,7 +44,7 @@ impl KeyboardHandler {
         let keydown_closure = Closure::wrap(Box::new(move |event: KeyboardEvent| {
             let key = event.key();
             
-            // Handle Escape key
+            // Handle Escape key FIRST
             if key == "Escape" {
                 Self::handle_escape(&event, &tmux_state, &renderer, &rendered_links);
                 return;
@@ -55,22 +56,28 @@ impl KeyboardHandler {
                 return;
             }
             
-            // Handle Control key
+            // Handle Control key state tracking
             if key == "Control" {
                 *ctrl_pressed.borrow_mut() = true;
             }
             
-            // Handle Ctrl+b prefix
-            if *ctrl_pressed.borrow() && key == "b" {
+            // Handle Ctrl+b prefix (BEFORE shell input) - use event.ctrl_key() instead of manual tracking
+            if event.ctrl_key() && key.to_lowercase() == "b" {
                 *last_key_was_ctrl_b.borrow_mut() = true;
                 event.prevent_default();
                 return;
             }
             
-            // Handle tmux commands after Ctrl+b
+            // Handle tmux commands after Ctrl+b (BEFORE shell input)
             if *last_key_was_ctrl_b.borrow() {
                 *last_key_was_ctrl_b.borrow_mut() = false;
                 Self::handle_tmux_commands(&key, &event, &tmux_state, &renderer, &rendered_links);
+                return;
+            }
+            
+            // Handle shell input LAST (only if no other handlers caught it)
+            if Self::handle_shell_input(&key, &event, &tmux_state, &renderer, &rendered_links) {
+                return;
             }
         }) as Box<dyn FnMut(_)>);
         
@@ -187,6 +194,63 @@ impl KeyboardHandler {
             }
             _ => {}
         }
+    }
+    
+    fn handle_shell_input(
+        key: &str,
+        event: &KeyboardEvent,
+        tmux_state: &Rc<RefCell<TmuxState>>,
+        renderer: &Rc<TerminalRenderer>,
+        rendered_links: &Rc<RefCell<Vec<RenderedLink>>>,
+    ) -> bool {
+        let mut state = tmux_state.borrow_mut();
+        
+        // Check if we're in a shell pane
+        let active_window = &state.windows[state.active_window];
+        let active_pane = &active_window.panes[active_window.active_pane];
+        
+        if !matches!(active_pane.content_type, ContentType::Shell) {
+            return false;
+        }
+        
+        // Don't capture Ctrl+b (tmux prefix) - let it pass through
+        if event.ctrl_key() && key.to_lowercase() == "b" {
+            return false;
+        }
+        
+        // Don't capture any Ctrl key combinations (except Ctrl+C, Ctrl+D which we might handle later)
+        if event.ctrl_key() || event.alt_key() || event.meta_key() {
+            return false;
+        }
+        
+        if let Some(shell) = &mut state.shell {
+            match key {
+                "Enter" => {
+                    shell.execute();
+                    drop(state);
+                    Self::re_render(tmux_state, renderer, rendered_links);
+                    event.prevent_default();
+                    return true;
+                }
+                "Backspace" => {
+                    shell.backspace();
+                    drop(state);
+                    Self::re_render(tmux_state, renderer, rendered_links);
+                    event.prevent_default();
+                    return true;
+                }
+                _ if key.len() == 1 => {
+                    shell.add_char(key.chars().next().unwrap());
+                    drop(state);
+                    Self::re_render(tmux_state, renderer, rendered_links);
+                    event.prevent_default();
+                    return true;
+                }
+                _ => {}
+            }
+        }
+        
+        false
     }
     
     fn re_render(
