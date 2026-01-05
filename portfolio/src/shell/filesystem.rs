@@ -23,76 +23,42 @@ impl FileSystem {
             "/home/yajatr".to_string(),
             vec![
                 "README.md".to_string(),
-                "about.txt".to_string(),
-                "skills.txt".to_string(),
-                "projects/".to_string(),
-                "contact/".to_string(),
+                "about.md".to_string(),
+                "skills.md".to_string(),
+                "projects.md".to_string(),
+                "contact.md".to_string(),
             ],
         );
         
-        // Files in root
+        // Include actual markdown files from content directory
         self.files.insert(
             "/home/yajatr/README.md".to_string(),
-            vec![
-                "# Welcome to Yajatr's Portfolio Terminal".to_string(),
-                "".to_string(),
-                "This is an interactive terminal-based portfolio.".to_string(),
-                "Feel free to explore the filesystem!".to_string(),
-                "".to_string(),
-                "Try commands like 'ls', 'cat', and discover hidden content.".to_string(),
-            ],
+            Self::lines_from_str(include_str!("../../content/about.md")),
         );
         
         self.files.insert(
-            "/home/yajatr/about.txt".to_string(),
-            vec![
-                "Yajatr Rangnekar".to_string(),
-                "".to_string(),
-                "Dual degree student at IIIT Hyderabad".to_string(),
-                "B.Tech (Hons.) in Computer Science".to_string(),
-                "M.S. in Computational Linguistics".to_string(),
-                "".to_string(),
-                "Passionate about ML, NLP, Systems Engineering, and CV".to_string(),
-                "Currently working on model compression research".to_string(),
-            ],
+            "/home/yajatr/about.md".to_string(),
+            Self::lines_from_str(include_str!("../../content/about.md")),
         );
         
         self.files.insert(
-            "/home/yajatr/skills.txt".to_string(),
-            vec![
-                "Technical Skills".to_string(),
-                "================".to_string(),
-                "".to_string(),
-                "Areas of Expertise:".to_string(),
-                "  • Natural Language Processing".to_string(),
-                "  • Machine Learning".to_string(),
-                "  • Computer Vision".to_string(),
-                "  • Systems Programming".to_string(),
-                "  • Open Source Development".to_string(),
-                "".to_string(),
-                "Languages: Python, C, C++, Go, Rust".to_string(),
-            ],
+            "/home/yajatr/skills.md".to_string(),
+            Self::lines_from_str(include_str!("../../content/skill_inter.md")),
         );
         
-        // Projects directory
-        self.directories.insert(
-            "/home/yajatr/projects".to_string(),
-            vec![
-                "portfolio.txt".to_string(),
-                "cli-reminder.txt".to_string(),
-                "parallel-copy.txt".to_string(),
-                "whispr.txt".to_string(),
-            ],
+        self.files.insert(
+            "/home/yajatr/projects.md".to_string(),
+            Self::lines_from_str(include_str!("../../content/projects.md")),
         );
         
-        // Contact directory
-        self.directories.insert(
-            "/home/yajatr/contact".to_string(),
-            vec![
-                "email.txt".to_string(),
-                "socials.txt".to_string(),
-            ],
+        self.files.insert(
+            "/home/yajatr/contact.md".to_string(),
+            Self::lines_from_str(include_str!("../../content/contact.md")),
         );
+    }
+    
+    fn lines_from_str(content: &str) -> Vec<String> {
+        content.lines().map(|s| s.to_string()).collect()
     }
     
     pub fn ls(&self, path: &str) -> Vec<String> {
@@ -107,9 +73,14 @@ impl FileSystem {
         let normalized_path = full_path.trim_end_matches('/');
         
         if let Some(contents) = self.directories.get(normalized_path) {
-            contents.clone()
+            let mut result = contents.clone();
+            result.push("".to_string());
+            result
         } else {
-            vec![format!("ls: cannot access '{}': No such directory", path)]
+            vec![
+                format!("ls: cannot access '{}': No such directory", path),
+                "".to_string(),
+            ]
         }
     }
     
@@ -121,9 +92,14 @@ impl FileSystem {
         };
         
         if let Some(contents) = self.files.get(&full_path) {
-            contents.clone()
+            let mut result = contents.clone();
+            result.push("".to_string());
+            result
         } else {
-            vec![format!("cat: {}: No such file or directory", path)]
+            vec![
+                format!("cat: {}: No such file or directory", path),
+                "".to_string(),
+            ]
         }
     }
 }

@@ -21,11 +21,17 @@ impl Commands {
     }
     
     pub fn whoami() -> Vec<String> {
-        vec!["A friendly (I hope) visitor".to_string()]
+        vec![
+            "A friendly (I hope) visitor".to_string(),
+            "".to_string(),
+        ]
     }
     
     pub fn pwd() -> Vec<String> {
-        vec!["yajatverse".to_string()]
+        vec![
+            "yajatverse".to_string(),
+            "".to_string(),
+        ]
     }
     
     pub fn neofetch() -> Vec<String> {
@@ -36,9 +42,9 @@ impl Commands {
             "          YY  YY            OS: HumanOS".to_string(),
             "           YYYY             Host: Hyderabad".to_string(),
             "            YY              Kernel: Rust 0.1.1".to_string(),
-            "            YY              Uptime: 20 yearsShell: ysh (yajatr shell)".to_string(),
+            "            YY              Uptime: 20 years".to_string(),
             "            YY              Packages: Student@IIITH, Undergraduate Researcher@LTRC".to_string(),
-            "            YY              Shell: ysh".to_string(),
+            "            YY              Shell: ysh (yajatr shell)".to_string(),
             "            YY              CPU: Brain910U".to_string(),
             "".to_string(),
         ]

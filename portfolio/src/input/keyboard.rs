@@ -56,13 +56,13 @@ impl KeyboardHandler {
                 return;
             }
             
-            // Handle Control key
+            // Handle Control key state tracking
             if key == "Control" {
                 *ctrl_pressed.borrow_mut() = true;
             }
             
-            // Handle Ctrl+b prefix (BEFORE shell input)
-            if *ctrl_pressed.borrow() && key == "b" {
+            // Handle Ctrl+b prefix (BEFORE shell input) - use event.ctrl_key() instead of manual tracking
+            if event.ctrl_key() && key.to_lowercase() == "b" {
                 *last_key_was_ctrl_b.borrow_mut() = true;
                 event.prevent_default();
                 return;
