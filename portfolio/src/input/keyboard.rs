@@ -239,6 +239,20 @@ impl KeyboardHandler {
                     event.prevent_default();
                     return true;
                 }
+                "ArrowUp" => {
+                    shell.history_up();
+                    drop(state);
+                    Self::re_render(tmux_state, renderer, rendered_links);
+                    event.prevent_default();
+                    return true;
+                }
+                "ArrowDown" => {
+                    shell.history_down();
+                    drop(state);
+                    Self::re_render(tmux_state, renderer, rendered_links);
+                    event.prevent_default();
+                    return true;
+                }
                 _ if key.len() == 1 => {
                     shell.add_char(key.chars().next().unwrap());
                     drop(state);

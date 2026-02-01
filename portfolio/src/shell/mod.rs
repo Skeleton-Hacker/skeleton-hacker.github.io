@@ -9,6 +9,9 @@ pub struct Shell {
     history: Vec<HistoryLine>,
     current_input: String,
     filesystem: FileSystem,
+    command_history: Vec<String>,
+    history_index: Option<usize>,
+    saved_input: String,
 }
 
 #[derive(Debug, Clone)]
@@ -28,6 +31,9 @@ impl Shell {
             ],
             current_input: String::new(),
             filesystem: FileSystem::new(),
+            command_history: Vec::new(),
+            history_index: None,
+            saved_input: String::new(),
         }
     }
     
@@ -47,6 +53,48 @@ impl Shell {
         self.current_input.clear();
     }
     
+    pub fn history_up(&mut self) {
+        if self.command_history.is_empty() {
+            return;
+        }
+        
+        match self.history_index {
+            None => {
+                // First time pressing up - save current input and go to last command
+                self.saved_input = self.current_input.clone();
+                self.history_index = Some(self.command_history.len() - 1);
+                self.current_input = self.command_history[self.command_history.len() - 1].clone();
+            }
+            Some(idx) if idx > 0 => {
+                // Go to previous command
+                self.history_index = Some(idx - 1);
+                self.current_input = self.command_history[idx - 1].clone();
+            }
+            _ => {
+                // Already at the oldest command, do nothing
+            }
+        }
+    }
+    
+    pub fn history_down(&mut self) {
+        match self.history_index {
+            Some(idx) => {
+                if idx + 1 < self.command_history.len() {
+                    // Go to next command
+                    self.history_index = Some(idx + 1);
+                    self.current_input = self.command_history[idx + 1].clone();
+                } else {
+                    // Back to the saved input
+                    self.history_index = None;
+                    self.current_input = self.saved_input.clone();
+                }
+            }
+            None => {
+                // Not browsing history, do nothing
+            }
+        }
+    }
+    
     pub fn get_history(&self) -> &[HistoryLine] {
         &self.history
     }
@@ -59,8 +107,18 @@ impl Shell {
         let command = self.current_input.trim().to_string();
         self.current_input.clear();
         
+        // Reset history navigation state
+        self.history_index = None;
+        self.saved_input.clear();
+        
         if command.is_empty() {
             return;
+        }
+        
+        // Add to command history (for up/down navigation)
+        // Don't add duplicates if same as last command
+        if self.command_history.last() != Some(&command) {
+            self.command_history.push(command.clone());
         }
         
         // Check if it's a clear command before adding to history

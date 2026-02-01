@@ -22,7 +22,6 @@ impl FileSystem {
         self.directories.insert(
             "/home/yajatr".to_string(),
             vec![
-                "README.md".to_string(),
                 "about.md".to_string(),
                 "skills.md".to_string(),
                 "projects.md".to_string(),
@@ -30,12 +29,7 @@ impl FileSystem {
             ],
         );
         
-        // Include actual markdown files from content directory
-        self.files.insert(
-            "/home/yajatr/README.md".to_string(),
-            Self::lines_from_str(include_str!("../../content/about.md")),
-        );
-        
+      
         self.files.insert(
             "/home/yajatr/about.md".to_string(),
             Self::lines_from_str(include_str!("../../content/about.md")),
